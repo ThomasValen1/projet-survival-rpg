@@ -1,0 +1,785 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/InventoryUI.gd" id="1_inventory_ui"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bg"]
+bg_color = Color(0.06, 0.07, 0.09, 0.94)
+border_color = Color(0.2, 0.25, 0.3, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_char_panel"]
+bg_color = Color(0.1, 0.12, 0.14, 0.85)
+border_color = Color(0.25, 0.3, 0.35, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_grid_bg"]
+bg_color = Color(0.04, 0.05, 0.06, 0.95)
+border_color = Color(0.35, 0.4, 0.45, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cell"]
+bg_color = Color(0.08, 0.09, 0.11, 0.9)
+border_color = Color(0.2, 0.22, 0.26, 0.7)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+
+[node name="InventoryUI" type="CanvasLayer"]
+layer = 10
+script = ExtResource("1_inventory_ui")
+
+[node name="MainContainer" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="MainContainer"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -580.0
+offset_top = -330.0
+offset_right = 580.0
+offset_bottom = 330.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_bg")
+
+[node name="VBox" type="VBoxContainer" parent="MainContainer/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="TopBar" type="HBoxContainer" parent="MainContainer/Panel/VBox"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="MainContainer/Panel/VBox/TopBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.9, 0.85, 0.75, 1)
+theme_override_font_sizes/font_size = 20
+text = "  MALLE D'INVENTAIRE TACTIQUE (RÉSIDENT DU SURVIE)"
+vertical_alignment = 1
+
+[node name="CloseBtn" type="Button" parent="MainContainer/Panel/VBox/TopBar"]
+custom_minimum_size = Vector2(130, 32)
+layout_mode = 2
+text = "FERMER [I]"
+
+[node name="ColumnsHBox" type="HBoxContainer" parent="MainContainer/Panel/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 18
+alignment = 1
+
+[node name="Char0" type="VBoxContainer" parent="MainContainer/Panel/VBox/ColumnsHBox"]
+custom_minimum_size = Vector2(250, 0)
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Header" type="PanelContainer" parent="MainContainer/Panel/VBox/ColumnsHBox/Char0"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_char_panel")
+
+[node name="HBox" type="HBoxContainer" parent="MainContainer/Panel/VBox/ColumnsHBox/Char0/Header"]
+layout_mode = 2
+
+[node name="CharName" type="Label" parent="MainContainer/Panel/VBox/ColumnsHBox/Char0/Header/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 14
+text = "CHRIS (PERSO 1)"
+
+[node name="ActiveTag" type="Label" parent="MainContainer/Panel/VBox/ColumnsHBox/Char0/Header/HBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.2, 1, 0.4, 1)
+theme_override_font_sizes/font_size = 11
+text = "[ACTIF]"
+
+[node name="SwitchBtn" type="Button" parent="MainContainer/Panel/VBox/ColumnsHBox/Char0/Header"]
+layout_mode = 2
+size_flags_horizontal = 8
+theme_override_font_sizes/font_size = 11
+text = "Prendre"
+
+[node name="EquipSlots" type="PanelContainer" parent="MainContainer/Panel/VBox/ColumnsHBox/Char0"]
+layout_mode = 2
+
+[node name="HBox" type="HBoxContainer" parent="MainContainer/Panel/VBox/ColumnsHBox/Char0/EquipSlots"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="MeleeSlot" type="Button" parent="MainContainer/Panel/VBox/ColumnsHBox/Char0/EquipSlots/HBox"]
+custom_minimum_size = Vector2(76, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 10
+text = "Mêlée:\n[Vide]"
+
+[node name="RangedSlot" type="Button" parent="MainContainer/Panel/VBox/ColumnsHBox/Char0/EquipSlots/HBox"]
+custom_minimum_size = Vector2(76, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 10
+text = "Distance:\n[Vide]"
+
+[node name="PassiveSlot" type="Button" parent="MainContainer/Panel/VBox/ColumnsHBox/Char0/EquipSlots/HBox"]
+custom_minimum_size = Vector2(76, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 10
+text = "Passif:\n[Vide]"
+
+[node name="GridPanel" type="PanelContainer" parent="MainContainer/Panel/VBox/ColumnsHBox/Char0"]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_grid_bg")
+
+[node name="GridControl" type="Control" parent="MainContainer/Panel/VBox/ColumnsHBox/Char0/GridPanel"]
+custom_minimum_size = Vector2(200, 250)
+layout_mode = 2
+
+[node name="CellsGrid" type="GridContainer" parent="MainContainer/Panel/VBox/ColumnsHBox/Char0/GridPanel/GridControl"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/h_separation = 0
+theme_override_constants/v_separation = 0
+columns = 4
+
+[node name="Cell0" type="Panel" parent="MainContainer/Panel/VBox/ColumnsHBox/Char0/GridPanel/GridControl/CellsGrid"]
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Cell1" type="Panel" parent="MainContainer/Panel/VBox/ColumnsHBox/Char0/GridPanel/GridControl/CellsGrid"]
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Cell2" type="Panel" parent="MainContainer/Panel/VBox/ColumnsHBox/Char0/GridPanel/GridControl/CellsGrid"]
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Cell3" type="Panel" parent="MainContainer/Panel/VBox/ColumnsHBox/Char0/GridPanel/GridControl/CellsGrid"]
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Cell4" type="Panel" parent="MainContainer/Panel/VBox/ColumnsHBox/Char0/GridPanel/GridControl/CellsGrid"]
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Cell5" type="Panel" parent="MainContainer/Panel/VBox/ColumnsHBox/Char0/GridPanel/GridControl/CellsGrid"]
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Cell6" type="Panel" parent="MainContainer/Panel/VBox/ColumnsHBox/Char0/GridPanel/GridControl/CellsGrid"]
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Cell7" type="Panel" parent="MainContainer/Panel/VBox/ColumnsHBox/Char0/GridPanel/GridControl/CellsGrid"]
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Cell8" type="Panel" parent="MainContainer/Panel/VBox/ColumnsHBox/Char0/GridPanel/GridControl/CellsGrid"]
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Cell9" type="Panel" parent="MainContainer/Panel/VBox/ColumnsHBox/Char0/GridPanel/GridControl/CellsGrid"]
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Cell10" type="Panel" parent="MainContainer/Panel/VBox/ColumnsHBox/Char0/GridPanel/GridControl/CellsGrid"]
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Cell11" type="Panel" parent="MainContainer/Panel/VBox/ColumnsHBox/Char0/GridPanel/GridControl/CellsGrid"]
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Cell12" type="Panel" parent="MainContainer/Panel/VBox/ColumnsHBox/Char0/GridPanel/GridControl/CellsGrid"]
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Cell13" type="Panel" parent="MainContainer/Panel/VBox/ColumnsHBox/Char0/GridPanel/GridControl/CellsGrid"]
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Cell14" type="Panel" parent="MainContainer/Panel/VBox/ColumnsHBox/Char0/GridPanel/GridControl/CellsGrid"]
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Cell15" type="Panel" parent="MainContainer/Panel/VBox/ColumnsHBox/Char0/GridPanel/GridControl/CellsGrid"]
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Cell16" type="Panel" parent="MainContainer/Panel/VBox/ColumnsHBox/Char0/GridPanel/GridControl/CellsGrid"]
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Cell17" type="Panel" parent="MainContainer/Panel/VBox/ColumnsHBox/Char0/GridPanel/GridControl/CellsGrid"]
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Cell18" type="Panel" parent="MainContainer/Panel/VBox/ColumnsHBox/Char0/GridPanel/GridControl/CellsGrid"]
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Cell19" type="Panel" parent="MainContainer/Panel/VBox/ColumnsHBox/Char0/GridPanel/GridControl/CellsGrid"]
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="ItemsContainer" type="Control" parent="MainContainer/Panel/VBox/ColumnsHBox/Char0/GridPanel/GridControl"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="HoverOverlay" type="Panel" parent="MainContainer/Panel/VBox/ColumnsHBox/Char0/GridPanel/GridControl"]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Char1" type="VBoxContainer" parent="MainContainer/Panel/VBox/ColumnsHBox"]
+custom_minimum_size = Vector2(250, 0)
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Header" type="PanelContainer" parent="MainContainer/Panel/VBox/ColumnsHBox/Char1"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_char_panel")
+
+[node name="HBox" type="HBoxContainer" parent="MainContainer/Panel/VBox/ColumnsHBox/Char1/Header"]
+layout_mode = 2
+
+[node name="CharName" type="Label" parent="MainContainer/Panel/VBox/ColumnsHBox/Char1/Header/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 14
+text = "JILL (PERSO 2)"
+
+[node name="ActiveTag" type="Label" parent="MainContainer/Panel/VBox/ColumnsHBox/Char1/Header/HBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.2, 1, 0.4, 1)
+theme_override_font_sizes/font_size = 11
+text = "[ACTIF]"
+
+[node name="SwitchBtn" type="Button" parent="MainContainer/Panel/VBox/ColumnsHBox/Char1/Header"]
+layout_mode = 2
+size_flags_horizontal = 8
+theme_override_font_sizes/font_size = 11
+text = "Prendre"
+
+[node name="EquipSlots" type="PanelContainer" parent="MainContainer/Panel/VBox/ColumnsHBox/Char1"]
+layout_mode = 2
+
+[node name="HBox" type="HBoxContainer" parent="MainContainer/Panel/VBox/ColumnsHBox/Char1/EquipSlots"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="MeleeSlot" type="Button" parent="MainContainer/Panel/VBox/ColumnsHBox/Char1/EquipSlots/HBox"]
+custom_minimum_size = Vector2(76, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 10
+text = "Mêlée:\n[Vide]"
+
+[node name="RangedSlot" type="Button" parent="MainContainer/Panel/VBox/ColumnsHBox/Char1/EquipSlots/HBox"]
+custom_minimum_size = Vector2(76, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 10
+text = "Distance:\n[Vide]"
+
+[node name="PassiveSlot" type="Button" parent="MainContainer/Panel/VBox/ColumnsHBox/Char1/EquipSlots/HBox"]
+custom_minimum_size = Vector2(76, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 10
+text = "Passif:\n[Vide]"
+
+[node name="GridPanel" type="PanelContainer" parent="MainContainer/Panel/VBox/ColumnsHBox/Char1"]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_grid_bg")
+
+[node name="GridControl" type="Control" parent="MainContainer/Panel/VBox/ColumnsHBox/Char1/GridPanel"]
+custom_minimum_size = Vector2(200, 250)
+layout_mode = 2
+
+[node name="CellsGrid" type="GridContainer" parent="MainContainer/Panel/VBox/ColumnsHBox/Char1/GridPanel/GridControl"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/h_separation = 0
+theme_override_constants/v_separation = 0
+columns = 4
+
+[node name="Cell0" type="Panel" parent="MainContainer/Panel/VBox/ColumnsHBox/Char1/GridPanel/GridControl/CellsGrid"]
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Cell1" type="Panel" parent="MainContainer/Panel/VBox/ColumnsHBox/Char1/GridPanel/GridControl/CellsGrid"]
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Cell2" type="Panel" parent="MainContainer/Panel/VBox/ColumnsHBox/Char1/GridPanel/GridControl/CellsGrid"]
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Cell3" type="Panel" parent="MainContainer/Panel/VBox/ColumnsHBox/Char1/GridPanel/GridControl/CellsGrid"]
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Cell4" type="Panel" parent="MainContainer/Panel/VBox/ColumnsHBox/Char1/GridPanel/GridControl/CellsGrid"]
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Cell5" type="Panel" parent="MainContainer/Panel/VBox/ColumnsHBox/Char1/GridPanel/GridControl/CellsGrid"]
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Cell6" type="Panel" parent="MainContainer/Panel/VBox/ColumnsHBox/Char1/GridPanel/GridControl/CellsGrid"]
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Cell7" type="Panel" parent="MainContainer/Panel/VBox/ColumnsHBox/Char1/GridPanel/GridControl/CellsGrid"]
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Cell8" type="Panel" parent="MainContainer/Panel/VBox/ColumnsHBox/Char1/GridPanel/GridControl/CellsGrid"]
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Cell9" type="Panel" parent="MainContainer/Panel/VBox/ColumnsHBox/Char1/GridPanel/GridControl/CellsGrid"]
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Cell10" type="Panel" parent="MainContainer/Panel/VBox/ColumnsHBox/Char1/GridPanel/GridControl/CellsGrid"]
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Cell11" type="Panel" parent="MainContainer/Panel/VBox/ColumnsHBox/Char1/GridPanel/GridControl/CellsGrid"]
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Cell12" type="Panel" parent="MainContainer/Panel/VBox/ColumnsHBox/Char1/GridPanel/GridControl/CellsGrid"]
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Cell13" type="Panel" parent="MainContainer/Panel/VBox/ColumnsHBox/Char1/GridPanel/GridControl/CellsGrid"]
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Cell14" type="Panel" parent="MainContainer/Panel/VBox/ColumnsHBox/Char1/GridPanel/GridControl/CellsGrid"]
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Cell15" type="Panel" parent="MainContainer/Panel/VBox/ColumnsHBox/Char1/GridPanel/GridControl/CellsGrid"]
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Cell16" type="Panel" parent="MainContainer/Panel/VBox/ColumnsHBox/Char1/GridPanel/GridControl/CellsGrid"]
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Cell17" type="Panel" parent="MainContainer/Panel/VBox/ColumnsHBox/Char1/GridPanel/GridControl/CellsGrid"]
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Cell18" type="Panel" parent="MainContainer/Panel/VBox/ColumnsHBox/Char1/GridPanel/GridControl/CellsGrid"]
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Cell19" type="Panel" parent="MainContainer/Panel/VBox/ColumnsHBox/Char1/GridPanel/GridControl/CellsGrid"]
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="ItemsContainer" type="Control" parent="MainContainer/Panel/VBox/ColumnsHBox/Char1/GridPanel/GridControl"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="HoverOverlay" type="Panel" parent="MainContainer/Panel/VBox/ColumnsHBox/Char1/GridPanel/GridControl"]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Char2" type="VBoxContainer" parent="MainContainer/Panel/VBox/ColumnsHBox"]
+custom_minimum_size = Vector2(250, 0)
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Header" type="PanelContainer" parent="MainContainer/Panel/VBox/ColumnsHBox/Char2"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_char_panel")
+
+[node name="HBox" type="HBoxContainer" parent="MainContainer/Panel/VBox/ColumnsHBox/Char2/Header"]
+layout_mode = 2
+
+[node name="CharName" type="Label" parent="MainContainer/Panel/VBox/ColumnsHBox/Char2/Header/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 14
+text = "BARRY (PERSO 3)"
+
+[node name="ActiveTag" type="Label" parent="MainContainer/Panel/VBox/ColumnsHBox/Char2/Header/HBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.2, 1, 0.4, 1)
+theme_override_font_sizes/font_size = 11
+text = "[ACTIF]"
+
+[node name="SwitchBtn" type="Button" parent="MainContainer/Panel/VBox/ColumnsHBox/Char2/Header"]
+layout_mode = 2
+size_flags_horizontal = 8
+theme_override_font_sizes/font_size = 11
+text = "Prendre"
+
+[node name="EquipSlots" type="PanelContainer" parent="MainContainer/Panel/VBox/ColumnsHBox/Char2"]
+layout_mode = 2
+
+[node name="HBox" type="HBoxContainer" parent="MainContainer/Panel/VBox/ColumnsHBox/Char2/EquipSlots"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="MeleeSlot" type="Button" parent="MainContainer/Panel/VBox/ColumnsHBox/Char2/EquipSlots/HBox"]
+custom_minimum_size = Vector2(76, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 10
+text = "Mêlée:\n[Vide]"
+
+[node name="RangedSlot" type="Button" parent="MainContainer/Panel/VBox/ColumnsHBox/Char2/EquipSlots/HBox"]
+custom_minimum_size = Vector2(76, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 10
+text = "Distance:\n[Vide]"
+
+[node name="PassiveSlot" type="Button" parent="MainContainer/Panel/VBox/ColumnsHBox/Char2/EquipSlots/HBox"]
+custom_minimum_size = Vector2(76, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 10
+text = "Passif:\n[Vide]"
+
+[node name="GridPanel" type="PanelContainer" parent="MainContainer/Panel/VBox/ColumnsHBox/Char2"]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_grid_bg")
+
+[node name="GridControl" type="Control" parent="MainContainer/Panel/VBox/ColumnsHBox/Char2/GridPanel"]
+custom_minimum_size = Vector2(200, 250)
+layout_mode = 2
+
+[node name="CellsGrid" type="GridContainer" parent="MainContainer/Panel/VBox/ColumnsHBox/Char2/GridPanel/GridControl"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/h_separation = 0
+theme_override_constants/v_separation = 0
+columns = 4
+
+[node name="Cell0" type="Panel" parent="MainContainer/Panel/VBox/ColumnsHBox/Char2/GridPanel/GridControl/CellsGrid"]
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Cell1" type="Panel" parent="MainContainer/Panel/VBox/ColumnsHBox/Char2/GridPanel/GridControl/CellsGrid"]
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Cell2" type="Panel" parent="MainContainer/Panel/VBox/ColumnsHBox/Char2/GridPanel/GridControl/CellsGrid"]
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Cell3" type="Panel" parent="MainContainer/Panel/VBox/ColumnsHBox/Char2/GridPanel/GridControl/CellsGrid"]
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Cell4" type="Panel" parent="MainContainer/Panel/VBox/ColumnsHBox/Char2/GridPanel/GridControl/CellsGrid"]
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Cell5" type="Panel" parent="MainContainer/Panel/VBox/ColumnsHBox/Char2/GridPanel/GridControl/CellsGrid"]
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Cell6" type="Panel" parent="MainContainer/Panel/VBox/ColumnsHBox/Char2/GridPanel/GridControl/CellsGrid"]
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Cell7" type="Panel" parent="MainContainer/Panel/VBox/ColumnsHBox/Char2/GridPanel/GridControl/CellsGrid"]
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Cell8" type="Panel" parent="MainContainer/Panel/VBox/ColumnsHBox/Char2/GridPanel/GridControl/CellsGrid"]
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Cell9" type="Panel" parent="MainContainer/Panel/VBox/ColumnsHBox/Char2/GridPanel/GridControl/CellsGrid"]
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Cell10" type="Panel" parent="MainContainer/Panel/VBox/ColumnsHBox/Char2/GridPanel/GridControl/CellsGrid"]
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Cell11" type="Panel" parent="MainContainer/Panel/VBox/ColumnsHBox/Char2/GridPanel/GridControl/CellsGrid"]
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Cell12" type="Panel" parent="MainContainer/Panel/VBox/ColumnsHBox/Char2/GridPanel/GridControl/CellsGrid"]
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Cell13" type="Panel" parent="MainContainer/Panel/VBox/ColumnsHBox/Char2/GridPanel/GridControl/CellsGrid"]
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Cell14" type="Panel" parent="MainContainer/Panel/VBox/ColumnsHBox/Char2/GridPanel/GridControl/CellsGrid"]
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Cell15" type="Panel" parent="MainContainer/Panel/VBox/ColumnsHBox/Char2/GridPanel/GridControl/CellsGrid"]
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Cell16" type="Panel" parent="MainContainer/Panel/VBox/ColumnsHBox/Char2/GridPanel/GridControl/CellsGrid"]
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Cell17" type="Panel" parent="MainContainer/Panel/VBox/ColumnsHBox/Char2/GridPanel/GridControl/CellsGrid"]
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Cell18" type="Panel" parent="MainContainer/Panel/VBox/ColumnsHBox/Char2/GridPanel/GridControl/CellsGrid"]
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="Cell19" type="Panel" parent="MainContainer/Panel/VBox/ColumnsHBox/Char2/GridPanel/GridControl/CellsGrid"]
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+
+[node name="ItemsContainer" type="Control" parent="MainContainer/Panel/VBox/ColumnsHBox/Char2/GridPanel/GridControl"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="HoverOverlay" type="Panel" parent="MainContainer/Panel/VBox/ColumnsHBox/Char2/GridPanel/GridControl"]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="BottomHBox" type="HBoxContainer" parent="MainContainer/Panel/VBox"]
+custom_minimum_size = Vector2(0, 110)
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="DropZone" type="PanelContainer" parent="MainContainer/Panel/VBox/BottomHBox"]
+custom_minimum_size = Vector2(230, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_char_panel")
+
+[node name="VBox" type="VBoxContainer" parent="MainContainer/Panel/VBox/BottomHBox/DropZone"]
+layout_mode = 2
+alignment = 1
+
+[node name="Label" type="Label" parent="MainContainer/Panel/VBox/BottomHBox/DropZone/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.4, 0.4, 1)
+theme_override_font_sizes/font_size = 14
+text = "🗑️ POSER AU SOL"
+horizontal_alignment = 1
+
+[node name="SubLabel" type="Label" parent="MainContainer/Panel/VBox/BottomHBox/DropZone/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.7, 0.7, 1)
+theme_override_font_sizes/font_size = 10
+text = "Cliquez ou déposez un objet ici
+pour le jeter aux pieds du joueur"
+horizontal_alignment = 1
+
+[node name="DetailsPanel" type="PanelContainer" parent="MainContainer/Panel/VBox/BottomHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_char_panel")
+
+[node name="VBox" type="VBoxContainer" parent="MainContainer/Panel/VBox/BottomHBox/DetailsPanel"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="TitleLabel" type="Label" parent="MainContainer/Panel/VBox/BottomHBox/DetailsPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.9, 0.6, 1)
+theme_override_font_sizes/font_size = 13
+text = "Sélectionnez un objet"
+
+[node name="DescLabel" type="Label" parent="MainContainer/Panel/VBox/BottomHBox/DetailsPanel/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(0.85, 0.85, 0.85, 1)
+theme_override_font_sizes/font_size = 11
+text = "Description..."
+autowrap_mode = 2
+
+[node name="EquipBtn" type="Button" parent="MainContainer/Panel/VBox/BottomHBox/DetailsPanel/VBox"]
+custom_minimum_size = Vector2(140, 26)
+layout_mode = 2
+size_flags_horizontal = 8
+theme_override_font_sizes/font_size = 11
+text = "ÉQUIPER"
+
+[node name="HelpPanel" type="PanelContainer" parent="MainContainer/Panel/VBox/BottomHBox"]
+custom_minimum_size = Vector2(250, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_char_panel")
+
+[node name="VBox" type="VBoxContainer" parent="MainContainer/Panel/VBox/BottomHBox/HelpPanel"]
+layout_mode = 2
+alignment = 1
+
+[node name="Title" type="Label" parent="MainContainer/Panel/VBox/BottomHBox/HelpPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9, 0.8, 0.4, 1)
+theme_override_font_sizes/font_size = 11
+text = "COMMANDES INVENTAIRE :"
+
+[node name="HelpText" type="Label" parent="MainContainer/Panel/VBox/BottomHBox/HelpPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.75, 0.75, 1)
+theme_override_font_sizes/font_size = 10
+text = "• [Clic Gauche] : Prendre / Poser / Fusionner
+• [Clic Droit sur case libre] : Poser 1 unité du stack
+• [Clic Droit sur stack] : Prendre la moitié
+• [Touche R] : Tourner 90° | [Clic Droit équipable] : Équiper"
+
+[node name="HeldPreview" type="Control" parent="."]
+visible = false
+layout_mode = 3
+anchors_preset = 0
+offset_right = 100.0
+offset_bottom = 50.0
+mouse_filter = 2
+
+[node name="Panel" type="Panel" parent="HeldPreview"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Label" type="Label" parent="HeldPreview"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 11
+text = "Item"
+horizontal_alignment = 1
+vertical_alignment = 1

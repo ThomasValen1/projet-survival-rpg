@@ -1,0 +1,93 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/CombatUI.gd" id="1_combat_ui"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+bg_color = Color(0.06, 0.08, 0.1, 0.94)
+border_color = Color(0.85, 0.35, 0.15, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[node name="CombatUI" type="CanvasLayer"]
+layer = 6
+script = ExtResource("1_combat_ui")
+
+[node name="RootPanel" type="PanelContainer" parent="."]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -340.0
+offset_top = 18.0
+offset_right = 340.0
+offset_bottom = 220.0
+grow_horizontal = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="VBox" type="VBoxContainer" parent="RootPanel"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="InitiativeLabel" type="Label" parent="RootPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.2, 1, 0.4, 1)
+theme_override_font_sizes/font_size = 16
+text = "★ COMBAT TACTIQUE — INITIATIVE : JOUEUR ★"
+horizontal_alignment = 1
+
+[node name="DetailsLabel" type="Label" parent="RootPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.88, 0.88, 0.88, 1)
+theme_override_font_sizes/font_size = 12
+text = "Vulnérabilité maximale atteinte ! Les 3 survivants prennent position dans la pièce."
+horizontal_alignment = 1
+
+[node name="StunLabel" type="Label" parent="RootPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.2, 1)
+theme_override_font_sizes/font_size = 12
+text = "⚡ LE ZOMBIE EST ÉTOURDI (Passe son tour) !"
+horizontal_alignment = 1
+
+[node name="TurnLabel" type="Label" parent="RootPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.3, 0.9, 0.5, 1)
+theme_override_font_sizes/font_size = 13
+text = "TOUR 1 : TOUR DE L'ÉQUIPE (SURVIVANTS)"
+horizontal_alignment = 1
+
+[node name="TeamHBox" type="HBoxContainer" parent="RootPanel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="TeamVBox" type="VBoxContainer" parent="RootPanel/VBox/TeamHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="EnemyVBox" type="VBoxContainer" parent="RootPanel/VBox/TeamHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ButtonsHBox" type="HBoxContainer" parent="RootPanel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 15
+alignment = 1
+
+[node name="NextTurnBtn" type="Button" parent="RootPanel/VBox/ButtonsHBox"]
+custom_minimum_size = Vector2(140, 28)
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "PASSER LE TOUR ▶"
+
+[node name="EndCombatBtn" type="Button" parent="RootPanel/VBox/ButtonsHBox"]
+custom_minimum_size = Vector2(170, 28)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8, 0.8, 0.8, 1)
+theme_override_font_sizes/font_size = 11
+text = "REPRENDRE EXPLORATION"
+

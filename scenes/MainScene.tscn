@@ -1,0 +1,512 @@
+[gd_scene load_steps=36 format=3]
+
+[ext_resource type="Script" path="res://scripts/MainScene.gd" id="1_main"]
+[ext_resource type="PackedScene" path="res://scenes/Player.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://scenes/InventoryUI.tscn" id="3_inventory_ui"]
+[ext_resource type="Shader" path="res://shaders/ps1_post_process.gdshader" id="4_ps1_shader"]
+[ext_resource type="Script" path="res://scripts/TacticalGrid.gd" id="5_tactical_grid"]
+[ext_resource type="PackedScene" path="res://scenes/Zombie.tscn" id="6_zombie"]
+[ext_resource type="PackedScene" path="res://scenes/CombatUI.tscn" id="7_combat_ui"]
+
+[sub_resource type="Shader" id="Shader_floor"]
+code = "shader_type spatial;
+render_mode blend_mix, depth_draw_opaque, cull_back, diffuse_burley, specular_disabled;
+uniform vec3 color1 : source_color = vec3(0.2, 0.21, 0.24);
+uniform vec3 color2 : source_color = vec3(0.72, 0.7, 0.66);
+uniform float tile_scale = 1.0;
+void fragment() {
+    vec2 pos = floor(UV * tile_scale * 16.0);
+    float pattern = mod(pos.x + pos.y, 2.0);
+    ALBEDO = mix(color1, color2, pattern);
+    ROUGHNESS = 0.85;
+    METALLIC = 0.0;
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_floor"]
+render_priority = 0
+shader = SubResource("Shader_floor")
+shader_parameter/color1 = Color(0.2, 0.21, 0.24, 1)
+shader_parameter/color2 = Color(0.72, 0.7, 0.66, 1)
+shader_parameter/tile_scale = 1.0
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_floor"]
+size = Vector2(14, 16)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_floor"]
+size = Vector3(14, 0.2, 16)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ceiling"]
+albedo_color = Color(0.24, 0.23, 0.22, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wood_base"]
+albedo_color = Color(0.42, 0.25, 0.16, 1)
+roughness = 0.7
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wall_upper"]
+albedo_color = Color(0.46, 0.48, 0.5, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_stone"]
+albedo_color = Color(0.6, 0.62, 0.64, 1)
+roughness = 0.7
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_table"]
+albedo_color = Color(0.44, 0.26, 0.16, 1)
+roughness = 0.6
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_crates"]
+albedo_color = Color(0.38, 0.44, 0.32, 1)
+roughness = 0.7
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_shelf"]
+albedo_color = Color(0.36, 0.24, 0.16, 1)
+roughness = 0.6
+
+[sub_resource type="Environment" id="Environment_horror"]
+background_mode = 1
+background_color = Color(0.08, 0.1, 0.14, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.48, 0.5, 0.54, 1)
+ambient_light_energy = 0.95
+tonemap_mode = 0
+fog_enabled = true
+fog_light_color = Color(0.25, 0.28, 0.35, 1)
+fog_density = 0.012
+fog_sky_affect = 0.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ps1"]
+shader = ExtResource("4_ps1_shader")
+shader_parameter/target_resolution = Vector2(640, 360)
+shader_parameter/color_depth = 28.0
+shader_parameter/enable_dithering = true
+shader_parameter/dither_strength = 0.04
+shader_parameter/enable_scanlines = true
+shader_parameter/scanline_strength = 0.04
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wall_n"]
+size = Vector3(14, 4.5, 0.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wall_e"]
+size = Vector3(0.4, 4.5, 16)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_column"]
+top_radius = 0.35
+bottom_radius = 0.35
+height = 4.5
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_column"]
+height = 4.5
+radius = 0.4
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_table"]
+size = Vector3(2.6, 0.9, 1.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_desk"]
+size = Vector3(2.2, 0.9, 1.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_crates"]
+size = Vector3(1.6, 1.8, 2.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_shelf"]
+size = Vector3(0.8, 3.2, 2.4)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cam_ui"]
+bg_color = Color(0.05, 0.06, 0.08, 0.85)
+border_color = Color(0.25, 0.3, 0.35, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[node name="MainScene" type="Node3D"]
+script = ExtResource("1_main")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_horror")
+
+[node name="Lighting" type="Node3D" parent="."]
+
+[node name="CenterChandelier" type="OmniLight3D" parent="Lighting"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.6, -0.5)
+light_color = Color(1, 0.9, 0.75, 1)
+light_energy = 2.6
+shadow_enabled = true
+omni_range = 16.0
+omni_attenuation = 0.85
+
+[node name="DeskLamp" type="OmniLight3D" parent="Lighting"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 2.2, -5.8)
+light_color = Color(1, 0.82, 0.55, 1)
+light_energy = 2.2
+shadow_enabled = true
+omni_range = 9.0
+omni_attenuation = 0.9
+
+[node name="MoonlightBeam" type="SpotLight3D" parent="Lighting"]
+transform = Transform3D(0.866, 0.25, -0.433, 0, 0.866, 0.5, 0.5, -0.433, 0.75, 6, 4.2, 6)
+light_color = Color(0.5, 0.7, 1, 1)
+light_energy = 1.4
+shadow_enabled = true
+spot_range = 18.0
+spot_angle = 50.0
+
+[node name="WallSconce_NE" type="OmniLight3D" parent="Lighting"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.2, 2.6, -7)
+light_color = Color(1, 0.85, 0.6, 1)
+light_energy = 1.4
+omni_range = 8.5
+omni_attenuation = 0.9
+
+[node name="WallSconce_SW" type="OmniLight3D" parent="Lighting"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.2, 2.6, 6.5)
+light_color = Color(1, 0.85, 0.6, 1)
+light_energy = 1.4
+omni_range = 8.5
+omni_attenuation = 0.9
+
+[node name="WallSconce_West" type="OmniLight3D" parent="Lighting"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 2.6, 1.2)
+light_color = Color(1, 0.85, 0.6, 1)
+light_energy = 1.3
+omni_range = 7.5
+omni_attenuation = 0.9
+
+[node name="EnvironmentProps" type="Node3D" parent="."]
+
+[node name="Floor" type="StaticBody3D" parent="EnvironmentProps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+collision_layer = 1
+collision_mask = 2
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="EnvironmentProps/Floor"]
+mesh = SubResource("PlaneMesh_floor")
+surface_material_override/0 = SubResource("ShaderMaterial_floor")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="EnvironmentProps/Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+shape = SubResource("BoxShape3D_floor")
+
+[node name="Ceiling" type="MeshInstance3D" parent="EnvironmentProps"]
+transform = Transform3D(1, 0, 0, 0, -1, 8.74228e-08, 0, -8.74228e-08, -1, 0, 4.5, 0)
+mesh = SubResource("PlaneMesh_floor")
+surface_material_override/0 = SubResource("StandardMaterial3D_ceiling")
+
+[node name="NorthWall" type="StaticBody3D" parent="EnvironmentProps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.25, -8)
+collision_layer = 1
+collision_mask = 2
+
+[node name="WoodBase" type="CSGBox3D" parent="EnvironmentProps/NorthWall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.65, 0)
+size = Vector3(14, 1.2, 0.4)
+material = SubResource("StandardMaterial3D_wood_base")
+
+[node name="UpperWall" type="CSGBox3D" parent="EnvironmentProps/NorthWall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+size = Vector3(14, 3.3, 0.4)
+material = SubResource("StandardMaterial3D_wall_upper")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="EnvironmentProps/NorthWall"]
+shape = SubResource("BoxShape3D_wall_n")
+
+[node name="SouthWall" type="StaticBody3D" parent="EnvironmentProps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.25, 8)
+collision_layer = 1
+collision_mask = 2
+
+[node name="WoodBase" type="CSGBox3D" parent="EnvironmentProps/SouthWall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.65, 0)
+size = Vector3(14, 1.2, 0.4)
+material = SubResource("StandardMaterial3D_wood_base")
+
+[node name="UpperWall" type="CSGBox3D" parent="EnvironmentProps/SouthWall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+size = Vector3(14, 3.3, 0.4)
+material = SubResource("StandardMaterial3D_wall_upper")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="EnvironmentProps/SouthWall"]
+shape = SubResource("BoxShape3D_wall_n")
+
+[node name="WestWall" type="StaticBody3D" parent="EnvironmentProps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 2.25, 0)
+collision_layer = 1
+collision_mask = 2
+
+[node name="WoodBase" type="CSGBox3D" parent="EnvironmentProps/WestWall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.65, 0)
+size = Vector3(0.4, 1.2, 16)
+material = SubResource("StandardMaterial3D_wood_base")
+
+[node name="UpperWall" type="CSGBox3D" parent="EnvironmentProps/WestWall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+size = Vector3(0.4, 3.3, 16)
+material = SubResource("StandardMaterial3D_wall_upper")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="EnvironmentProps/WestWall"]
+shape = SubResource("BoxShape3D_wall_e")
+
+[node name="EastWall" type="StaticBody3D" parent="EnvironmentProps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 2.25, 0)
+collision_layer = 1
+collision_mask = 2
+
+[node name="WoodBase" type="CSGBox3D" parent="EnvironmentProps/EastWall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.65, 0)
+size = Vector3(0.4, 1.2, 16)
+material = SubResource("StandardMaterial3D_wood_base")
+
+[node name="UpperWall" type="CSGBox3D" parent="EnvironmentProps/EastWall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+size = Vector3(0.4, 3.3, 16)
+material = SubResource("StandardMaterial3D_wall_upper")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="EnvironmentProps/EastWall"]
+shape = SubResource("BoxShape3D_wall_e")
+
+[node name="Columns" type="Node3D" parent="EnvironmentProps"]
+
+[node name="Col_NW" type="StaticBody3D" parent="EnvironmentProps/Columns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.2, 2.25, -3)
+collision_layer = 1
+collision_mask = 2
+
+[node name="Mesh" type="MeshInstance3D" parent="EnvironmentProps/Columns/Col_NW"]
+mesh = SubResource("CylinderMesh_column")
+surface_material_override/0 = SubResource("StandardMaterial3D_stone")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="EnvironmentProps/Columns/Col_NW"]
+shape = SubResource("CylinderShape3D_column")
+
+[node name="Col_NE" type="StaticBody3D" parent="EnvironmentProps/Columns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.2, 2.25, -3)
+collision_layer = 1
+collision_mask = 2
+
+[node name="Mesh" type="MeshInstance3D" parent="EnvironmentProps/Columns/Col_NE"]
+mesh = SubResource("CylinderMesh_column")
+surface_material_override/0 = SubResource("StandardMaterial3D_stone")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="EnvironmentProps/Columns/Col_NE"]
+shape = SubResource("CylinderShape3D_column")
+
+[node name="Col_SW" type="StaticBody3D" parent="EnvironmentProps/Columns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.2, 2.25, 3)
+collision_layer = 1
+collision_mask = 2
+
+[node name="Mesh" type="MeshInstance3D" parent="EnvironmentProps/Columns/Col_SW"]
+mesh = SubResource("CylinderMesh_column")
+surface_material_override/0 = SubResource("StandardMaterial3D_stone")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="EnvironmentProps/Columns/Col_SW"]
+shape = SubResource("CylinderShape3D_column")
+
+[node name="Col_SE" type="StaticBody3D" parent="EnvironmentProps/Columns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.2, 2.25, 3)
+collision_layer = 1
+collision_mask = 2
+
+[node name="Mesh" type="MeshInstance3D" parent="EnvironmentProps/Columns/Col_SE"]
+mesh = SubResource("CylinderMesh_column")
+surface_material_override/0 = SubResource("StandardMaterial3D_stone")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="EnvironmentProps/Columns/Col_SE"]
+shape = SubResource("CylinderShape3D_column")
+
+[node name="CenterTable" type="StaticBody3D" parent="EnvironmentProps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, -0.5)
+collision_layer = 1
+collision_mask = 2
+
+[node name="TableTop" type="CSGBox3D" parent="EnvironmentProps/CenterTable"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+size = Vector3(2.6, 0.1, 1.4)
+material = SubResource("StandardMaterial3D_table")
+
+[node name="Leg1" type="CSGBox3D" parent="EnvironmentProps/CenterTable"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1, -0.05, -0.55)
+size = Vector3(0.12, 0.8, 0.12)
+material = SubResource("StandardMaterial3D_table")
+
+[node name="Leg2" type="CSGBox3D" parent="EnvironmentProps/CenterTable"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, -0.05, -0.55)
+size = Vector3(0.12, 0.8, 0.12)
+material = SubResource("StandardMaterial3D_table")
+
+[node name="Leg3" type="CSGBox3D" parent="EnvironmentProps/CenterTable"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1, -0.05, 0.55)
+size = Vector3(0.12, 0.8, 0.12)
+material = SubResource("StandardMaterial3D_table")
+
+[node name="Leg4" type="CSGBox3D" parent="EnvironmentProps/CenterTable"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, -0.05, 0.55)
+size = Vector3(0.12, 0.8, 0.12)
+material = SubResource("StandardMaterial3D_table")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="EnvironmentProps/CenterTable"]
+shape = SubResource("BoxShape3D_table")
+
+[node name="Desk_NW" type="StaticBody3D" parent="EnvironmentProps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0.45, -5.8)
+collision_layer = 1
+collision_mask = 2
+
+[node name="DeskBody" type="CSGBox3D" parent="EnvironmentProps/Desk_NW"]
+size = Vector3(2.2, 0.9, 1.2)
+material = SubResource("StandardMaterial3D_table")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="EnvironmentProps/Desk_NW"]
+shape = SubResource("BoxShape3D_desk")
+
+[node name="MilitaryCrates_East" type="StaticBody3D" parent="EnvironmentProps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 0.9, 1.2)
+collision_layer = 1
+collision_mask = 2
+
+[node name="CrateBottom" type="CSGBox3D" parent="EnvironmentProps/MilitaryCrates_East"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.45, 0)
+size = Vector3(1.6, 0.9, 2.2)
+material = SubResource("StandardMaterial3D_crates")
+
+[node name="CrateTop" type="CSGBox3D" parent="EnvironmentProps/MilitaryCrates_East"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, -0.4)
+size = Vector3(1.2, 0.8, 1.2)
+material = SubResource("StandardMaterial3D_crates")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="EnvironmentProps/MilitaryCrates_East"]
+shape = SubResource("BoxShape3D_crates")
+
+[node name="Shelf_West" type="StaticBody3D" parent="EnvironmentProps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.1, 1.6, 1.2)
+collision_layer = 1
+collision_mask = 2
+
+[node name="ShelfBody" type="CSGBox3D" parent="EnvironmentProps/Shelf_West"]
+size = Vector3(0.8, 3.2, 2.4)
+material = SubResource("StandardMaterial3D_shelf")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="EnvironmentProps/Shelf_West"]
+shape = SubResource("BoxShape3D_shelf")
+
+[node name="Cameras" type="Node3D" parent="."]
+
+[node name="Cam01_NE" type="Camera3D" parent="Cameras"]
+transform = Transform3D(0.683013, -0.353553, 0.639074, 0, 0.87462, 0.48481, -0.730409, -0.331131, 0.597379, 5.5, 3.8, -6.5)
+fov = 68.0
+
+[node name="Cam02_NW" type="Camera3D" parent="Cameras"]
+transform = Transform3D(0.707107, 0.353553, -0.612372, 0, 0.866025, 0.5, 0.707107, -0.353553, 0.612372, -5.5, 3.8, -6.5)
+fov = 68.0
+
+[node name="Cam03_South" type="Camera3D" parent="Cameras"]
+transform = Transform3D(1, 0, 0, 0, 0.906308, 0.422618, 0, -0.422618, 0.906308, 0, 3.8, 7.2)
+fov = 70.0
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 3.5)
+
+[node name="WorldItems" type="Node3D" parent="."]
+
+[node name="PS1PostProcess" type="CanvasLayer" parent="."]
+layer = 1
+
+[node name="RetroFilter" type="ColorRect" parent="PS1PostProcess"]
+material = SubResource("ShaderMaterial_ps1")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="SurveillanceUI" type="CanvasLayer" parent="."]
+layer = 5
+
+[node name="VBox" type="VBoxContainer" parent="SurveillanceUI"]
+offset_left = 20.0
+offset_top = 20.0
+offset_right = 440.0
+offset_bottom = 120.0
+theme_override_constants/separation = 6
+
+[node name="Header" type="HBoxContainer" parent="SurveillanceUI/VBox"]
+layout_mode = 2
+
+[node name="RecDot" type="Label" parent="SurveillanceUI/VBox/Header"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.2, 0.2, 1)
+theme_override_font_sizes/font_size = 18
+text = "🔴 [REC]"
+
+[node name="CamLabel" type="Label" parent="SurveillanceUI/VBox/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.9, 0.9, 0.9, 1)
+theme_override_font_sizes/font_size = 15
+text = "CAM 01 - NORD-EST [AUTO]"
+
+[node name="ControlsHBox" type="HBoxContainer" parent="SurveillanceUI/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Cam1Btn" type="Button" parent="SurveillanceUI/VBox/ControlsHBox"]
+custom_minimum_size = Vector2(50, 28)
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "CAM 1"
+
+[node name="Cam2Btn" type="Button" parent="SurveillanceUI/VBox/ControlsHBox"]
+custom_minimum_size = Vector2(50, 28)
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "CAM 2"
+
+[node name="Cam3Btn" type="Button" parent="SurveillanceUI/VBox/ControlsHBox"]
+custom_minimum_size = Vector2(50, 28)
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "CAM 3"
+
+[node name="AutoBtn" type="Button" parent="SurveillanceUI/VBox/ControlsHBox"]
+custom_minimum_size = Vector2(80, 28)
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "MODE: AUTO"
+
+[node name="Ps1Btn" type="Button" parent="SurveillanceUI/VBox/ControlsHBox"]
+custom_minimum_size = Vector2(75, 28)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.3, 0.9, 0.5, 1)
+theme_override_font_sizes/font_size = 11
+text = "PS1: ACTIF"
+
+[node name="InvBtn" type="Button" parent="SurveillanceUI/VBox/ControlsHBox"]
+custom_minimum_size = Vector2(95, 28)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.4, 1)
+theme_override_font_sizes/font_size = 11
+text = "INVENTAIRE (I)"
+
+[node name="CamHelp" type="Label" parent="SurveillanceUI/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.75, 0.75, 0.85)
+theme_override_font_sizes/font_size = 11
+text = "Touche [C] : Caméra | [Z/W] : Avancer | [S] : Reculer | [Q/A - D] : Pivoter (Tank RE1)"
+
+[node name="InventoryUI" parent="." instance=ExtResource("3_inventory_ui")]
+
+[node name="TacticalGrid" type="Node3D" parent="."]
+script = ExtResource("5_tactical_grid")
+
+[node name="Zombie" parent="." instance=ExtResource("6_zombie")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, -2)
+
+[node name="CompanionsContainer" type="Node3D" parent="."]
+
+[node name="CombatUI" parent="." instance=ExtResource("7_combat_ui")]
